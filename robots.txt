@@ -39,3 +39,4 @@ Crawl-delay: 5
 
 Sitemap: https://dejoski.github.io/sitemap.xml
 Sitemap: https://dejoski.github.io/seating-chart-maker/sitemap.xml
+Sitemap: https://dejoski.github.io/central-florida-well-pros/sitemap-index.xml
