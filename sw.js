@@ -42,7 +42,15 @@ self.addEventListener("install", (event) => {
   // One missing icon or a private homepage must not discard the offline page.
   event.waitUntil(Promise.allSettled([...SHELL].map(async (path) => {
     const request = new Request(new URL(path, self.location.origin), { cache: "reload" });
-    await remember(STATIC, request, await fetch(request));
+    const response = await fetch(request).catch(() => null);
+    if (path === "/offline" && (!response || response.redirected || response.status === 404)) {
+      // Some static hosts serve only the exported offline.html file. Store it
+      // at the same key as the extensionless route used by the server build.
+      const exported = new Request(new URL("/offline.html", self.location.origin), { cache: "reload" });
+      await remember(STATIC, request, await fetch(exported));
+    } else if (response) {
+      await remember(STATIC, request, response);
+    }
   })).then(() => self.skipWaiting()));
 });
 
@@ -51,8 +59,9 @@ self.addEventListener("install", (event) => {
 async function retirePrivatePages() {
   const cache = await caches.open(PAGES);
   for (const request of await cache.keys()) {
-    const { pathname } = new URL(request.url);
-    if (PRIVATE_PAGE.test(pathname) || (pathname.startsWith("/api/") && !STUDY_API.test(pathname))) {
+    const { pathname, search } = new URL(request.url);
+    const queryPage = search && (pathname === "/" || PUBLIC_PAGE.test(pathname));
+    if (queryPage || PRIVATE_PAGE.test(pathname) || (pathname.startsWith("/api/") && !STUDY_API.test(pathname))) {
       await cache.delete(request);
     }
   }
@@ -85,7 +94,8 @@ self.addEventListener("fetch", (event) => {
   const data = pathname.startsWith("/search-index/") || pathname.startsWith("/api-data/");
   const navigation = request.mode === "navigate";
   // Keep accounts, sync, search queries and unrelated projects out of the cache.
-  if (navigation && PRIVATE_PAGE.test(pathname)) {
+  const queryPage = search && (pathname === "/" || PUBLIC_PAGE.test(pathname));
+  if (navigation && (queryPage || PRIVATE_PAGE.test(pathname))) {
     event.respondWith(fetch(request).catch(offlinePage));
     return;
   }
