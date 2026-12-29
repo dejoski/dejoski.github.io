@@ -8,7 +8,6 @@ User-Agent: Amazonbot
 User-Agent: meta-externalagent
 User-Agent: meta-externalfetcher
 User-Agent: ChatGPT-User
-User-Agent: OAI-SearchBot
 User-Agent: Claude-Web
 User-Agent: anthropic-ai
 User-Agent: Applebot-Extended
@@ -26,6 +25,12 @@ User-Agent: DotBot
 User-Agent: DataForSeoBot
 User-Agent: PetalBot
 User-Agent: BLEXBot
+Disallow: /
+
+User-Agent: OAI-SearchBot
+Allow: /seating-chart-maker/
+Disallow: /seating-chart-maker/unlock/
+Disallow: /seating-chart-maker/*?*
 Disallow: /
 
 User-Agent: *
